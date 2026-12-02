@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState, useMemo } from 'react';
-import { normAlc } from '@/lib/alcaldias';
+import { normAlc, normLine } from '@/lib/alcaldias';
 
 type WifiPoint = { id: string; programa: string; lat: number; lng: number; alcaldia: string };
 type AlcaldiaData = { total: number; categorias: Record<string, number> };
@@ -25,7 +25,14 @@ export default function ReportePage() {
     setFecha(new Date().toLocaleDateString('es-MX'));
     fetch('/data/wifi.json').then((r) => r.json()).then((d) => setWifi(d.map((p: WifiPoint) => ({ ...p, alcaldia: normAlc(p.alcaldia) })))).catch(() => {});
     fetch('/data/seguridad.json').then((r) => r.json()).then((d) => setSeg({ ...d, alcaldias: Object.fromEntries(Object.entries(d.alcaldias).map(([k, v]) => [normAlc(k), v])), top_colonias: (d.top_colonias || []).map((c: { colonia: string; alcaldia: string; total: number; top_delito: string }) => ({ ...c, alcaldia: normAlc(c.alcaldia) })) })).catch(() => {});
-    fetch('/data/movilidad.json').then((r) => r.json()).then(setMov).catch(() => {});
+    fetch('/data/movilidad.json').then((r) => r.json()).then((d) => {
+      const merged: Record<string, number> = {};
+      for (const [k, v] of Object.entries(d.total_by_linea || {})) {
+        const key = normLine(k);
+        merged[key] = (merged[key] || 0) + (v as number);
+      }
+      setMov({ ...d, total_by_linea: merged });
+    }).catch(() => {});
     fetch('/data/negocios.json').then((r) => r.json()).then((d) => setNeg({ ...d, by_alcaldia: Object.fromEntries(Object.entries(d.by_alcaldia).map(([k, v]) => [normAlc(k), v])), by_alcaldia_categoria: Object.fromEntries(Object.entries(d.by_alcaldia_categoria || {}).map(([k, v]) => [normAlc(k), v])) })).catch(() => {});
     fetch('/data/presupuesto.json').then((r) => r.json()).then((d) => setPres({ ...d, by_alcaldia: Object.fromEntries(Object.entries(d.by_alcaldia).map(([k, v]) => [normAlc(k), v])) })).catch(() => {});
   }, []);

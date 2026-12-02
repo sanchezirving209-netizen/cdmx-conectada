@@ -19,7 +19,8 @@ function WifiMarkers({ points, onReady }: { points: WifiPoint[]; onReady: () => 
   const map = useMap();
   useEffect(() => {
     if (!points.length) return;
-    const cluster = (L as any).markerClusterGroup({ chunkedLoading: true, chunkInterval: 200, chunkDelay: 50, maxClusterRadius: 50 });
+    const factory = L as unknown as { markerClusterGroup: (opts: object) => L.Layer & { addLayers: (layers: L.Layer[]) => void } };
+    const cluster = factory.markerClusterGroup({ chunkedLoading: true, chunkInterval: 200, chunkDelay: 50, maxClusterRadius: 50 });
     const markers = points.map((p) => {
       const m = L.marker([p.lat, p.lng], { icon });
       m.bindPopup(`<b>${p.programa}</b><br/>${p.alcaldia}<br/><small>${p.id}</small>`);
