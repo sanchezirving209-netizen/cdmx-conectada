@@ -15,38 +15,47 @@ const icon = L.icon({
   iconAnchor: [12, 41],
 });
 
-function WifiMarkers({ points }: { points: WifiPoint[] }) {
+function WifiMarkers({ points, onReady }: { points: WifiPoint[]; onReady: () => void }) {
   const map = useMap();
   useEffect(() => {
     if (!points.length) return;
-    const factory = L as unknown as { markerClusterGroup: (opts: object) => L.Layer & { addLayers: (layers: L.Layer[]) => void } };
-    const cluster = factory.markerClusterGroup({ chunkedLoading: true, chunkInterval: 200, chunkDelay: 50, maxClusterRadius: 20, disableClusteringAtZoom: 15, spiderfyOnMaxZoom: true });
+    const factory = L as unknown as { markerClusterGroup: (opts: object) => L.Layer & { addLayers: (layers: L.Layer[]) => void; on: (ev: string, cb: () => void) => void } };
+    const cluster = factory.markerClusterGroup({ chunkedLoading: true, chunkInterval: 200, chunkDelay: 50, maxClusterRadius: 30, disableClusteringAtZoom: 14, spiderfyOnMaxZoom: true });
     const markers = points.map((p) => {
       const m = L.marker([p.lat, p.lng], { icon });
       m.bindPopup(`<b>${p.programa}</b><br/>${p.alcaldia}<br/><small>${p.id}</small>`);
       return m;
     });
+    cluster.on('clusteringend', onReady);
     cluster.addLayers(markers);
     map.addLayer(cluster);
-    return () => { map.removeLayer(cluster); };
-  }, [map, points]);
+    // Fallback in case event doesn't fire
+    const timer = window.setTimeout(onReady, 8000);
+    return () => { window.clearTimeout(timer); map.removeLayer(cluster); };
+  }, [map, points, onReady]);
   return null;
 }
 
 export default function Map() {
   const [points, setPoints] = useState<WifiPoint[]>([]);
   const [programa, setPrograma] = useState('Todos');
-  const [loading, setLoading] = useState(true);
+  const [fetching, setFetching] = useState(true);
+  const [clustering, setClustering] = useState(false);
 
   useEffect(() => {
     fetch('/data/wifi.json')
       .then((r) => r.json())
-      .then((d) => { setPoints(d); setLoading(false); })
-      .catch(() => { setPoints([]); setLoading(false); });
+      .then((d) => { setPoints(d); setFetching(false); })
+      .catch(() => { setPoints([]); setFetching(false); });
   }, []);
 
   const programas = useMemo(() => ['Todos', ...Array.from(new Set(points.map((p) => p.programa))).sort()], [points]);
   const filtered = useMemo(() => (programa === 'Todos' ? points : points.filter((p) => p.programa === programa)), [points, programa]);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (filtered.length > 0) setClustering(true);
+  }, [filtered]);
 
   return (
     <div style={{ height: '100vh', width: '100%', position: 'relative' }}>
@@ -57,17 +66,17 @@ export default function Map() {
         </select>
         <span style={{ color: '#555' }}>{filtered.length.toLocaleString()} puntos</span>
       </div>
-      {loading && (
+      {(fetching || clustering) && (
         <div style={{ position: 'absolute', zIndex: 1000, top: 12, right: 12, background: 'rgba(255,255,255,0.95)', padding: '6px 10px', borderRadius: 8, fontSize: 13, boxShadow: '0 1px 4px rgba(0,0,0,0.2)' }}>
-          Cargando puntos WiFi…
+          {fetching ? 'Cargando datos WiFi…' : 'Agrupando puntos…'}
         </div>
       )}
-      <MapContainer center={[19.4326, -99.1332]} zoom={13} style={{ height: '100%', width: '100%' }}>
+      <MapContainer center={[19.4326, -99.1332]} zoom={12} style={{ height: '100%', width: '100%' }}>
         <TileLayer
           attribution='&copy; OpenStreetMap contributors'
           url='https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
         />
-        {filtered.length > 0 && <WifiMarkers points={filtered} />}
+        {filtered.length > 0 && <WifiMarkers points={filtered} onReady={() => setClustering(false)} />}
       </MapContainer>
     </div>
   );
