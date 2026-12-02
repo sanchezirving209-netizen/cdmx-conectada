@@ -26,6 +26,10 @@ export default function Home() {
             <h2 className="text-xl font-semibold mb-2">Alertas por zona</h2>
             <p className="text-gray-500">Suscríbete a alertas de seguridad, movilidad y WiFi por alcaldía.</p>
           </Link>
+          <Link href="/zonas" className="block p-6 bg-white rounded-xl shadow hover:shadow-md transition">
+            <h2 className="text-xl font-semibold mb-2">Zonas de oportunidad</h2>
+            <p className="text-gray-500">Ranking de alcaldías por conectividad vs seguridad.</p>
+          </Link>
         </div>
         <p className="mt-10 text-sm text-gray-400">
           Datos: datos.cdmx.gob.mx · Licencia CC-BY-4.0 · Código en GitHub
