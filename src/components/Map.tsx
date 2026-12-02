@@ -30,7 +30,7 @@ function WifiMarkers({ points, onReady }: { points: WifiPoint[]; onReady: () => 
     cluster.addLayers(markers);
     map.addLayer(cluster);
     // Fallback in case event doesn't fire
-    const timer = window.setTimeout(onReady, 8000);
+    const timer = window.setTimeout(onReady, 4000);
     return () => { window.clearTimeout(timer); map.removeLayer(cluster); };
   }, [map, points, onReady]);
   return null;
@@ -65,6 +65,7 @@ export default function Map() {
           {programas.map((p) => <option key={p} value={p}>{p}</option>)}
         </select>
         <span style={{ color: '#555' }}>{filtered.length.toLocaleString()} puntos</span>
+        <span style={{ color: '#888', fontSize: 11 }}>· Acerca el zoom o clic en un cluster para ver puntos</span>
       </div>
       {(fetching || clustering) && (
         <div style={{ position: 'absolute', zIndex: 1000, top: 12, right: 12, background: 'rgba(255,255,255,0.95)', padding: '6px 10px', borderRadius: 8, fontSize: 13, boxShadow: '0 1px 4px rgba(0,0,0,0.2)' }}>
