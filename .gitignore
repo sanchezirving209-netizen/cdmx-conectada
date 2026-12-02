@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+.vercel
+nwifi.xlsxn
+
+# datos crudos
+wifi.xlsx
+pgj.csv
