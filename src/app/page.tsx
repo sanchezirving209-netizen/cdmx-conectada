@@ -1,0 +1,36 @@
+import Link from 'next/link';
+
+export default function Home() {
+  return (
+    <main className="min-h-screen bg-gray-50 text-gray-900">
+      <section className="max-w-4xl mx-auto px-6 py-16">
+        <h1 className="text-4xl font-bold mb-4">CDMX Conectada</h1>
+        <p className="text-lg text-gray-600 mb-8">
+          Plataforma integral con datos abiertos de la Ciudad de México: WiFi gratuito, seguridad por colonia,
+          movilidad, negocios y transparencia fiscal.
+        </p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Link href="/mapa" className="block p-6 bg-white rounded-xl shadow hover:shadow-md transition">
+            <h2 className="text-xl font-semibold mb-2">Mapa WiFi gratuito</h2>
+            <p className="text-gray-500">35,350 puntos de acceso geolocalizados en la CDMX.</p>
+          </Link>
+          <div className="p-6 bg-white rounded-xl shadow opacity-60">
+            <h2 className="text-xl font-semibold mb-2">Seguridad (próximamente)</h2>
+            <p className="text-gray-500">Mapa de calor de carpetas PGJ + hechos de tránsito.</p>
+          </div>
+          <div className="p-6 bg-white rounded-xl shadow opacity-60">
+            <h2 className="text-xl font-semibold mb-2">Movilidad (próximamente)</h2>
+            <p className="text-gray-500">GTFS + afluencia diaria Metro/Metrobús.</p>
+          </div>
+          <div className="p-6 bg-white rounded-xl shadow opacity-60">
+            <h2 className="text-xl font-semibold mb-2">Negocios (próximamente)</h2>
+            <p className="text-gray-500">DENUE + demografía + uso de suelo.</p>
+          </div>
+        </div>
+        <p className="mt-10 text-sm text-gray-400">
+          Datos: datos.cdmx.gob.mx · Licencia CC-BY-4.0 · Código en GitHub
+        </p>
+      </section>
+    </main>
+  );
+}
