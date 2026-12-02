@@ -61,7 +61,7 @@ export default function Map() {
     <div style={{ height: '100vh', width: '100%', position: 'relative' }}>
       <div style={{ position: 'absolute', zIndex: 1000, top: 12, left: 12, background: 'rgba(255,255,255,0.95)', padding: '8px 10px', borderRadius: 8, fontSize: 13, display: 'flex', gap: 8, alignItems: 'center', boxShadow: '0 1px 4px rgba(0,0,0,0.2)' }}>
         <label htmlFor="prog" style={{ fontWeight: 600 }}>Programa:</label>
-        <select id="prog" value={programa} onChange={(e) => setPrograma(e.target.value)} style={{ border: '1px solid #ccc', borderRadius: 4, padding: '2px 6px' }}>
+        <select id="prog" value={programa} onChange={(e) => setPrograma(e.target.value)} style={{ border: '1px solid #ccc', borderRadius: 4, padding: '2px 6px', background: '#fff', color: '#111' }}>
           {programas.map((p) => <option key={p} value={p}>{p}</option>)}
         </select>
         <span style={{ color: '#555' }}>{filtered.length.toLocaleString()} puntos</span>
