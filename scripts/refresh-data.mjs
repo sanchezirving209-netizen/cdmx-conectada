@@ -4,7 +4,9 @@ import path from 'path';
 const OUT = path.join(process.cwd(), 'public', 'data');
 
 function normAlc(s) {
-  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim();
+  let v = String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim();
+  if (v.includes('MAGDALENA CONTRERAS')) v = 'LA MAGDALENA CONTRERAS';
+  return v;
 }
 
 function writeAtomic(file, content) {
