@@ -3,7 +3,7 @@ import { MapContainer, TileLayer, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import 'react-leaflet-cluster';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 
 type WifiPoint = { id: string; programa: string; lat: number; lng: number; alcaldia: string };
 
@@ -15,7 +15,7 @@ const icon = L.icon({
   iconAnchor: [12, 41],
 });
 
-function WifiMarkers({ points, onReady }: { points: WifiPoint[]; onReady: () => void }) {
+function WifiMarkers({ points }: { points: WifiPoint[] }) {
   const map = useMap();
   useEffect(() => {
     if (!points.length) return;
@@ -28,25 +28,37 @@ function WifiMarkers({ points, onReady }: { points: WifiPoint[]; onReady: () => 
     });
     cluster.addLayers(markers);
     map.addLayer(cluster);
-    onReady();
     return () => { map.removeLayer(cluster); };
-  }, [map, points, onReady]);
+  }, [map, points]);
   return null;
 }
 
 export default function Map() {
   const [points, setPoints] = useState<WifiPoint[]>([]);
-  const [loaded, setLoaded] = useState(false);
+  const [programa, setPrograma] = useState('Todos');
+  const [loading, setLoading] = useState(true);
+
   useEffect(() => {
     fetch('/data/wifi.json')
       .then((r) => r.json())
-      .then((d) => setPoints(d))
-      .catch(() => setPoints([]));
+      .then((d) => { setPoints(d); setLoading(false); })
+      .catch(() => { setPoints([]); setLoading(false); });
   }, []);
+
+  const programas = useMemo(() => ['Todos', ...Array.from(new Set(points.map((p) => p.programa))).sort()], [points]);
+  const filtered = useMemo(() => (programa === 'Todos' ? points : points.filter((p) => p.programa === programa)), [points, programa]);
+
   return (
     <div style={{ height: '100vh', width: '100%', position: 'relative' }}>
-      {!loaded && points.length === 0 && (
-        <div style={{ position: 'absolute', zIndex: 1000, top: 12, left: 12, background: 'rgba(255,255,255,0.9)', padding: '6px 10px', borderRadius: 8, fontSize: 13 }}>
+      <div style={{ position: 'absolute', zIndex: 1000, top: 12, left: 12, background: 'rgba(255,255,255,0.95)', padding: '8px 10px', borderRadius: 8, fontSize: 13, display: 'flex', gap: 8, alignItems: 'center', boxShadow: '0 1px 4px rgba(0,0,0,0.2)' }}>
+        <label htmlFor="prog" style={{ fontWeight: 600 }}>Programa:</label>
+        <select id="prog" value={programa} onChange={(e) => setPrograma(e.target.value)} style={{ border: '1px solid #ccc', borderRadius: 4, padding: '2px 6px' }}>
+          {programas.map((p) => <option key={p} value={p}>{p}</option>)}
+        </select>
+        <span style={{ color: '#555' }}>{filtered.length.toLocaleString()} puntos</span>
+      </div>
+      {loading && (
+        <div style={{ position: 'absolute', zIndex: 1000, top: 12, right: 12, background: 'rgba(255,255,255,0.95)', padding: '6px 10px', borderRadius: 8, fontSize: 13, boxShadow: '0 1px 4px rgba(0,0,0,0.2)' }}>
           Cargando puntos WiFi…
         </div>
       )}
@@ -55,7 +67,7 @@ export default function Map() {
           attribution='&copy; OpenStreetMap contributors'
           url='https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
         />
-        {points.length > 0 && <WifiMarkers points={points} onReady={() => setLoaded(true)} />}
+        {filtered.length > 0 && <WifiMarkers points={filtered} />}
       </MapContainer>
     </div>
   );
