@@ -20,7 +20,7 @@ function WifiMarkers({ points, onReady }: { points: WifiPoint[]; onReady: () => 
       const end = Math.min(i + chunk, points.length);
       for (; i < end; i++) {
         const p = points[i];
-        const m = L.circleMarker([p.lat, p.lng], { renderer, radius: 2, color: '#2563eb', fillColor: '#2563eb', fillOpacity: 0.6, weight: 0 });
+        const m = L.circleMarker([p.lat, p.lng], { renderer, radius: 3, color: '#2563eb', fillColor: '#2563eb', fillOpacity: 0.55, weight: 0 });
         m.bindPopup(`<b>${p.programa}</b><br/>${p.alcaldia}<br/><small>${p.id}</small>`);
         group.addLayer(m);
       }
