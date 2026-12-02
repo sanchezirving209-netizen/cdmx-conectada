@@ -18,15 +18,8 @@ export default function NegociosPage() {
     fetch('/data/negocios.json').then((r) => r.json()).then(setData).catch(() => setData(null));
   }, []);
 
-  if (!data) return <main className="p-6">Cargando...</main>;
-
-  const alcaldias = Object.entries(data.by_alcaldia).sort((a, b) => b[1] - a[1]);
-  const maxAlc = alcaldias[0]?.[1] || 1;
-
-  const categorias = Object.entries(data.by_categoria).sort((a, b) => b[1] - a[1]);
-  const maxCat = categorias[0]?.[1] || 1;
-
   const colonias = useMemo(() => {
+    if (!data) return [];
     let list = data.top_colonias;
     if (alc) list = list.filter((c) => c.alcaldia === alc);
     if (q.trim()) {
@@ -35,6 +28,14 @@ export default function NegociosPage() {
     }
     return list;
   }, [data, alc, q]);
+
+  if (!data) return <main className="p-6">Cargando...</main>;
+
+  const alcaldias = Object.entries(data.by_alcaldia).sort((a, b) => b[1] - a[1]);
+  const maxAlc = alcaldias[0]?.[1] || 1;
+
+  const categorias = Object.entries(data.by_categoria).sort((a, b) => b[1] - a[1]);
+  const maxCat = categorias[0]?.[1] || 1;
 
   const catForAlc = alc ? Object.entries(data.by_alcaldia_categoria[alc] || {}).sort((a, b) => b[1] - a[1]) : [];
 

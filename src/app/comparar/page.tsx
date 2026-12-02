@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState } from 'react';
 
 type AlcaldiaData = { total: number; categorias: Record<string, number> };
 type SegData = { alcaldias: Record<string, AlcaldiaData> };

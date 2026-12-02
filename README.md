@@ -21,4 +21,13 @@ npm install
 npm run dev
 ```
 
-**Deploy:** push a `master` → Vercel auto-deploy. Cron diario en `/api/cron`.
+**Actualización de datos (local):** los JSON de `public/data/` se generan en build time, por lo que un cron en Vercel no puede actualizarlos en runtime. Para refrescar datos:
+```
+npm run refresh
+git add public/data && git commit -m "chore: refresh datos CKAN" && git push
+```
+Vercel redespliega automáticamente y sirve los nuevos JSON.
+
+**Cron en Vercel:** `/api/refresh` (diario 6:00 UTC) es solo health check de frescura; no modifica archivos servidos. Los datos frescos se obtienen con `npm run refresh` local + commit manual. (Opción B con store externo queda para cuando haya demanda real de datos diarios.)
+
+**Deploy:** push a `master` → Vercel auto-deploy.

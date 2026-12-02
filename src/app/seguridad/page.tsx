@@ -1,6 +1,6 @@
 'use client';
 import dynamic from 'next/dynamic';
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState } from 'react';
 
 const SeguridadMap = dynamic(() => import('@/components/SeguridadMap'), { ssr: false });
 
@@ -19,12 +19,11 @@ export default function SeguridadPage() {
     ? Object.entries(data.alcaldias).sort((a, b) => b[1].total - a[1].total)
     : [];
 
-  const colonias = useMemo(() => {
-    if (!data?.top_colonias) return [];
-    const term = q.trim().toLowerCase();
-    if (!term) return data.top_colonias;
-    return data.top_colonias.filter((c) => c.colonia.toLowerCase().includes(term) || c.alcaldia.toLowerCase().includes(term));
-  }, [data, q]);
+  const colonias = !data?.top_colonias
+    ? []
+    : q.trim()
+      ? data.top_colonias.filter((c) => c.colonia.toLowerCase().includes(q.trim().toLowerCase()) || c.alcaldia.toLowerCase().includes(q.trim().toLowerCase()))
+      : data.top_colonias;
 
   return (
     <main className="min-h-screen bg-gray-50 p-6">

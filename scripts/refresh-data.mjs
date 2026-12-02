@@ -3,6 +3,12 @@ import path from 'path';
 
 const OUT = path.join(process.cwd(), 'public', 'data');
 
+function writeAtomic(file, content) {
+  const tmp = file + '.tmp';
+  fs.writeFileSync(tmp, content);
+  fs.renameSync(tmp, file);
+}
+
 async function fetchBuffer(url) {
   const res = await fetch(url);
   if (!res.ok) throw new Error('fetch ' + url + ' -> ' + res.status);
@@ -21,7 +27,7 @@ async function refreshWifi() {
   const data = rows
     .filter((r) => r.latitud != null && r.longitud != null)
     .map((r) => ({ id: r.id, programa: r.programa, lat: r.latitud, lng: r.longitud, alcaldia: r.alcaldia }));
-  fs.writeFileSync(path.join(OUT, 'wifi.json'), JSON.stringify(data));
+  writeAtomic(path.join(OUT, 'wifi.json'), JSON.stringify(data));
   console.log('wifi:', data.length);
 }
 
@@ -47,15 +53,16 @@ async function refreshPresupuesto() {
   }
   const ciclos = [...new Set(rows.map((r) => r.ciclo))].sort();
   const out = { ciclos, periodos: [...new Set(rows.map((r) => r.periodo))], by_alcaldia: byAlc, by_finalidad: byFin, total_aprobado: total };
-  fs.writeFileSync(path.join(OUT, 'presupuesto.json'), JSON.stringify(out));
+  writeAtomic(path.join(OUT, 'presupuesto.json'), JSON.stringify(out));
   console.log('presupuesto ok');
 }
 
 async function main() {
-  fs.mkdirSync(OUT, { recursive: true });
+  try { fs.mkdirSync(OUT, { recursive: true }); } catch {}
   await refreshWifi();
   await refreshPresupuesto();
   console.log('DONE');
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });
+

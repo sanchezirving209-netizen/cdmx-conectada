@@ -20,6 +20,7 @@ export default function ReportePage() {
   const [pres, setPres] = useState<PresupData | null>(null);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setFecha(new Date().toLocaleDateString('es-MX'));
     fetch('/data/wifi.json').then((r) => r.json()).then(setWifi).catch(() => {});
     fetch('/data/seguridad.json').then((r) => r.json()).then(setSeg).catch(() => {});
