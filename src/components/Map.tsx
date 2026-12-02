@@ -20,7 +20,7 @@ function WifiMarkers({ points }: { points: WifiPoint[] }) {
   useEffect(() => {
     if (!points.length) return;
     const factory = L as unknown as { markerClusterGroup: (opts: object) => L.Layer & { addLayers: (layers: L.Layer[]) => void } };
-    const cluster = factory.markerClusterGroup({ chunkedLoading: true, chunkInterval: 200, chunkDelay: 50, maxClusterRadius: 25, disableClusteringAtZoom: 13, spiderfyOnMaxZoom: true });
+    const cluster = factory.markerClusterGroup({ chunkedLoading: true, chunkInterval: 200, chunkDelay: 50, maxClusterRadius: 15, disableClusteringAtZoom: 12, spiderfyOnMaxZoom: true });
     const markers = points.map((p) => {
       const m = L.marker([p.lat, p.lng], { icon });
       m.bindPopup(`<b>${p.programa}</b><br/>${p.alcaldia}<br/><small>${p.id}</small>`);
