@@ -22,6 +22,10 @@ export default function Home() {
             <h2 className="text-xl font-semibold mb-2">Movilidad · Metro</h2>
             <p className="text-gray-500">Afluencia diaria por línea, estaciones top, tendencia mensual.</p>
           </Link>
+          <Link href="/movilidad-mbus" className="block p-6 bg-white rounded-xl shadow hover:shadow-md transition">
+            <h2 className="text-xl font-semibold mb-2">Movilidad · Metrobús</h2>
+            <p className="text-gray-500">Afluencia diaria por línea y tendencia mensual.</p>
+          </Link>
           <Link href="/alertas" className="block p-6 bg-white rounded-xl shadow hover:shadow-md transition">
             <h2 className="text-xl font-semibold mb-2">Alertas por zona</h2>
             <p className="text-gray-500">Suscríbete a alertas de seguridad, movilidad y WiFi por alcaldía.</p>
