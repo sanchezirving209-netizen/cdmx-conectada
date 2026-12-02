@@ -20,7 +20,7 @@ function WifiMarkers({ points }: { points: WifiPoint[] }) {
   useEffect(() => {
     if (!points.length) return;
     const factory = L as unknown as { markerClusterGroup: (opts: object) => L.Layer & { addLayers: (layers: L.Layer[]) => void } };
-    const cluster = factory.markerClusterGroup({ chunkedLoading: true, chunkInterval: 200, chunkDelay: 50, maxClusterRadius: 30, disableClusteringAtZoom: 14, spiderfyOnMaxZoom: true });
+    const cluster = factory.markerClusterGroup({ chunkedLoading: true, chunkInterval: 200, chunkDelay: 50, maxClusterRadius: 20, disableClusteringAtZoom: 15, spiderfyOnMaxZoom: true });
     const markers = points.map((p) => {
       const m = L.marker([p.lat, p.lng], { icon });
       m.bindPopup(`<b>${p.programa}</b><br/>${p.alcaldia}<br/><small>${p.id}</small>`);
@@ -62,7 +62,7 @@ export default function Map() {
           Cargando puntos WiFi…
         </div>
       )}
-      <MapContainer center={[19.4326, -99.1332]} zoom={12} style={{ height: '100%', width: '100%' }}>
+      <MapContainer center={[19.4326, -99.1332]} zoom={13} style={{ height: '100%', width: '100%' }}>
         <TileLayer
           attribution='&copy; OpenStreetMap contributors'
           url='https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
