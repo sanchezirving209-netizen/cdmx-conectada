@@ -42,6 +42,14 @@ export default function Home() {
             <h2 className="text-xl font-semibold mb-2">Transparencia · Presupuesto</h2>
             <p className="text-gray-500">Recursos transferidos a las 16 alcaldías por finalidad.</p>
           </Link>
+          <Link href="/reporte" className="block p-6 bg-white rounded-xl shadow hover:shadow-md transition">
+            <h2 className="text-xl font-semibold mb-2">Reporte por alcaldía</h2>
+            <p className="text-gray-500">Análisis integral + descarga en PDF.</p>
+          </Link>
+          <Link href="/comparar" className="block p-6 bg-white rounded-xl shadow hover:shadow-md transition">
+            <h2 className="text-xl font-semibold mb-2">Comparador de alcaldías</h2>
+            <p className="text-gray-500">Compara dos alcaldías lado a lado.</p>
+          </Link>
         </div>
         <p className="mt-10 text-sm text-gray-400">
           Datos: datos.cdmx.gob.mx · Licencia CC-BY-4.0 · Código en GitHub
