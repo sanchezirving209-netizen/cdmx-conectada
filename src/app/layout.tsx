@@ -15,15 +15,15 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "CDMX Conectada",
-  description: "Plataforma integral con datos abiertos de la Ciudad de México.",
+  description: "Plataforma con datos abiertos de la CDMX: WiFi gratuito, seguridad por alcaldía, movilidad, negocios y transparencia fiscal.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
+<html
+    lang="es"
+    className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+  >
       <body className="min-h-full flex flex-col">
       <Navbar />
       {children}
