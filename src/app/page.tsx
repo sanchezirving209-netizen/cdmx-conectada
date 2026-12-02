@@ -50,6 +50,10 @@ export default function Home() {
             <h2 className="text-xl font-semibold mb-2">Comparador de alcaldías</h2>
             <p className="text-gray-500">Compara dos alcaldías lado a lado.</p>
           </Link>
+          <Link href="/colonia" className="block p-6 bg-white rounded-xl shadow hover:shadow-md transition">
+            <h2 className="text-xl font-semibold mb-2">Buscador de colonias</h2>
+            <p className="text-gray-500">Busca colonia o alcaldía y ve datos de seguridad y negocios.</p>
+          </Link>
         </div>
         <p className="mt-10 text-sm text-gray-400">
           Datos: datos.cdmx.gob.mx · Licencia CC-BY-4.0 · Código en GitHub
