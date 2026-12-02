@@ -1,9 +1,37 @@
 'use client';
-import { MapContainer, TileLayer, CircleMarker, Popup, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, useMap } from 'react-leaflet';
+import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import 'react-leaflet-cluster';
 import { useEffect, useState } from 'react';
 
 type WifiPoint = { id: string; programa: string; lat: number; lng: number; alcaldia: string };
+
+const icon = L.icon({
+  iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
+  iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
+  shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
+  iconSize: [25, 41],
+  iconAnchor: [12, 41],
+});
+
+function WifiMarkers({ points, onReady }: { points: WifiPoint[]; onReady: () => void }) {
+  const map = useMap();
+  useEffect(() => {
+    if (!points.length) return;
+    const cluster = (L as any).markerClusterGroup({ chunkedLoading: true, chunkInterval: 200, chunkDelay: 50, maxClusterRadius: 50 });
+    const markers = points.map((p) => {
+      const m = L.marker([p.lat, p.lng], { icon });
+      m.bindPopup(`<b>${p.programa}</b><br/>${p.alcaldia}<br/><small>${p.id}</small>`);
+      return m;
+    });
+    cluster.addLayers(markers);
+    map.addLayer(cluster);
+    onReady();
+    return () => { map.removeLayer(cluster); };
+  }, [map, points, onReady]);
+  return null;
+}
 
 export default function Map() {
   const [points, setPoints] = useState<WifiPoint[]>([]);
@@ -11,32 +39,22 @@ export default function Map() {
   useEffect(() => {
     fetch('/data/wifi.json')
       .then((r) => r.json())
-      .then((d) => { setPoints(d); setLoaded(true); })
-      .catch(() => { setPoints([]); setLoaded(true); });
+      .then((d) => setPoints(d))
+      .catch(() => setPoints([]));
   }, []);
   return (
     <div style={{ height: '100vh', width: '100%', position: 'relative' }}>
-      {!loaded && (
+      {!loaded && points.length === 0 && (
         <div style={{ position: 'absolute', zIndex: 1000, top: 12, left: 12, background: 'rgba(255,255,255,0.9)', padding: '6px 10px', borderRadius: 8, fontSize: 13 }}>
           Cargando puntos WiFi…
         </div>
       )}
-      <MapContainer preferCanvas center={[19.4326, -99.1332]} zoom={11} style={{ height: '100%', width: '100%' }}>
+      <MapContainer center={[19.4326, -99.1332]} zoom={11} style={{ height: '100%', width: '100%' }}>
         <TileLayer
           attribution='&copy; OpenStreetMap contributors'
           url='https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
         />
-        {points.slice(0, 2000).map((p) => (
-          <CircleMarker key={p.id} center={[p.lat, p.lng]} radius={3} pathOptions={{ color: '#2563eb', fillColor: '#2563eb', fillOpacity: 0.7 }} >
-            <Popup>
-              <b>{p.programa}</b>
-              <br />
-              {p.alcaldia}
-              <br />
-              <small>{p.id}</small>
-            </Popup>
-          </CircleMarker>
-        ))}
+        {points.length > 0 && <WifiMarkers points={points} onReady={() => setLoaded(true)} />}
       </MapContainer>
     </div>
   );
