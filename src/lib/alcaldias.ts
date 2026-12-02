@@ -8,6 +8,12 @@ export function normAlc(s: string): string {
   return v;
 }
 
+export function fixText(s: string): string {
+  let v = s || '';
+  try { v = decodeURIComponent(escape(v)); } catch {}
+  return v;
+}
+
 export function normLine(s: string): string {
   let v = s || '';
   // Fix mojibake: UTF-8 bytes decoded as Latin-1

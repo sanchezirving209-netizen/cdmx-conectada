@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { normLine } from '@/lib/alcaldias';
 
 type MovData = {
   total_by_linea: Record<string, number>;
@@ -9,7 +10,14 @@ type MovData = {
 export default function MovilidadMbusPage() {
   const [data, setData] = useState<MovData | null>(null);
   useEffect(() => {
-    fetch('/data/movilidad_mbus.json').then((r) => r.json()).then(setData).catch(() => setData(null));
+    fetch('/data/movilidad_mbus.json').then((r) => r.json()).then((d) => {
+      const merged: Record<string, number> = {};
+      for (const [k, v] of Object.entries(d.total_by_linea || {})) {
+        const key = normLine(k);
+        merged[key] = (merged[key] || 0) + (v as number);
+      }
+      setData({ ...d, total_by_linea: merged });
+    }).catch(() => setData(null));
   }, []);
 
   if (!data) return <main className="p-6">Cargando...</main>;
