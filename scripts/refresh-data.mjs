@@ -31,8 +31,8 @@ async function refreshWifi() {
   const ws = wb.Sheets[wb.SheetNames[0]];
   const rows = XLSX.utils.sheet_to_json(ws);
   const data = rows
-    .filter((r) => r.latitud != null && r.longitud != null)
-    .map((r) => ({ id: r.id, programa: r.programa, lat: r.latitud, lng: r.longitud, alcaldia: normAlc(r.alcaldia) }));
+    .map((r) => ({ id: r.id, programa: r.programa, lat: Number(String(r.latitud).replace(/[^0-9.\-]/g, '')), lng: Number(String(r.longitud).replace(/[^0-9.\-]/g, '')), alcaldia: normAlc(r.alcaldia) }))
+    .filter((r) => Number.isFinite(r.lat) && Number.isFinite(r.lng) && r.lat !== 0 && r.lng !== 0);
   writeAtomic(path.join(OUT, 'wifi.json'), JSON.stringify(data));
   console.log('wifi:', data.length);
 }
