@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { normAlc } from '@/lib/alcaldias';
 
 type PresupData = {
   ciclos: number[];
@@ -14,7 +15,7 @@ export default function TransparenciaPage() {
   const [alc, setAlc] = useState('');
 
   useEffect(() => {
-    fetch('/data/presupuesto.json').then((r) => r.json()).then(setData).catch(() => setData(null));
+    fetch('/data/presupuesto.json').then((r) => r.json()).then((d) => setData({ ...d, by_alcaldia: Object.fromEntries(Object.entries(d.by_alcaldia).map(([k, v]) => [normAlc(k), v])) })).catch(() => setData(null));
   }, []);
 
   if (!data) return <main className="p-6">Cargando...</main>;

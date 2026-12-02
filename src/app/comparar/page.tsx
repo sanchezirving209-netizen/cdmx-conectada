@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { normAlc } from '@/lib/alcaldias';
 
 type AlcaldiaData = { total: number; categorias: Record<string, number> };
 type SegData = { alcaldias: Record<string, AlcaldiaData> };
@@ -18,17 +19,18 @@ export default function CompararPage() {
   const [pres, setPres] = useState<PresupData | null>(null);
 
   useEffect(() => {
-    fetch('/data/wifi.json').then((r) => r.json()).then(setWifi).catch(() => {});
-    fetch('/data/seguridad.json').then((r) => r.json()).then(setSeg).catch(() => {});
-    fetch('/data/negocios.json').then((r) => r.json()).then(setNeg).catch(() => {});
-    fetch('/data/presupuesto.json').then((r) => r.json()).then(setPres).catch(() => {});
+    fetch('/data/wifi.json').then((r) => r.json()).then((d) => setWifi(d.map((p: WifiPoint) => ({ ...p, alcaldia: normAlc(p.alcaldia) }))) ).catch(() => {});
+    fetch('/data/seguridad.json').then((r) => r.json()).then((d) => setSeg({ ...d, alcaldias: Object.fromEntries(Object.entries(d.alcaldias).map(([k, v]) => [normAlc(k), v])) })).catch(() => {});
+    fetch('/data/negocios.json').then((r) => r.json()).then((d) => setNeg({ ...d, by_alcaldia: Object.fromEntries(Object.entries(d.by_alcaldia).map(([k, v]) => [normAlc(k), v])), by_alcaldia_categoria: Object.fromEntries(Object.entries(d.by_alcaldia_categoria || {}).map(([k, v]) => [normAlc(k), v])) })).catch(() => {});
+    fetch('/data/presupuesto.json').then((r) => r.json()).then((d) => setPres({ ...d, by_alcaldia: Object.fromEntries(Object.entries(d.by_alcaldia).map(([k, v]) => [normAlc(k), v])) })).catch(() => {});
   }, []);
 
   const stats = (alc: string) => {
-    const w = wifi.filter((p) => p.alcaldia.toUpperCase() === alc).length;
-    const cr = seg?.alcaldias[alc]?.total ?? 0;
-    const n = neg?.by_alcaldia[alc] ?? 0;
-    const pr = pres?.by_alcaldia[alc] ? Object.values(pres.by_alcaldia[alc]).reduce((s, x) => s + x, 0) : 0;
+    const key = normAlc(alc);
+    const w = wifi.filter((p) => p.alcaldia === key).length;
+    const cr = seg?.alcaldias[key]?.total ?? 0;
+    const n = neg?.by_alcaldia[key] ?? 0;
+    const pr = pres?.by_alcaldia[key] ? Object.values(pres.by_alcaldia[key]).reduce((s, x) => s + x, 0) : 0;
     const score = Math.round((w / Math.max(cr, 1)) * 1000);
     return { wifi: w, crime: cr, negocios: n, presupuesto: pr, score };
   };

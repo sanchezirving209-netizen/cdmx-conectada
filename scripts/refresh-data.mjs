@@ -3,6 +3,10 @@ import path from 'path';
 
 const OUT = path.join(process.cwd(), 'public', 'data');
 
+function normAlc(s) {
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim();
+}
+
 function writeAtomic(file, content) {
   const tmp = file + '.tmp';
   fs.writeFileSync(tmp, content);
@@ -26,7 +30,7 @@ async function refreshWifi() {
   const rows = XLSX.utils.sheet_to_json(ws);
   const data = rows
     .filter((r) => r.latitud != null && r.longitud != null)
-    .map((r) => ({ id: r.id, programa: r.programa, lat: r.latitud, lng: r.longitud, alcaldia: r.alcaldia }));
+    .map((r) => ({ id: r.id, programa: r.programa, lat: r.latitud, lng: r.longitud, alcaldia: normAlc(r.alcaldia) }));
   writeAtomic(path.join(OUT, 'wifi.json'), JSON.stringify(data));
   console.log('wifi:', data.length);
 }
@@ -42,7 +46,7 @@ async function refreshPresupuesto() {
   const byFin = {};
   let total = 0;
   for (const r of rows) {
-    const alc = String(r.nombre_alcaldia || '').trim();
+    const alc = normAlc(r.nombre_alcaldia);
     const fin = String(r.desc_finalidad || '').trim();
     const amt = Number(r.monto_aprobado) || 0;
     if (!alc) continue;

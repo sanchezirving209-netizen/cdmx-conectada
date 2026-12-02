@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState, useMemo } from 'react';
+import { normAlc } from '@/lib/alcaldias';
 
 type WifiPoint = { id: string; programa: string; lat: number; lng: number; alcaldia: string };
 type AlcaldiaData = { total: number; categorias: Record<string, number> };
@@ -22,22 +23,23 @@ export default function ReportePage() {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setFecha(new Date().toLocaleDateString('es-MX'));
-    fetch('/data/wifi.json').then((r) => r.json()).then(setWifi).catch(() => {});
-    fetch('/data/seguridad.json').then((r) => r.json()).then(setSeg).catch(() => {});
+    fetch('/data/wifi.json').then((r) => r.json()).then((d) => setWifi(d.map((p: WifiPoint) => ({ ...p, alcaldia: normAlc(p.alcaldia) })))).catch(() => {});
+    fetch('/data/seguridad.json').then((r) => r.json()).then((d) => setSeg({ ...d, alcaldias: Object.fromEntries(Object.entries(d.alcaldias).map(([k, v]) => [normAlc(k), v])), top_colonias: (d.top_colonias || []).map((c: { colonia: string; alcaldia: string; total: number; top_delito: string }) => ({ ...c, alcaldia: normAlc(c.alcaldia) })) })).catch(() => {});
     fetch('/data/movilidad.json').then((r) => r.json()).then(setMov).catch(() => {});
-    fetch('/data/negocios.json').then((r) => r.json()).then(setNeg).catch(() => {});
-    fetch('/data/presupuesto.json').then((r) => r.json()).then(setPres).catch(() => {});
+    fetch('/data/negocios.json').then((r) => r.json()).then((d) => setNeg({ ...d, by_alcaldia: Object.fromEntries(Object.entries(d.by_alcaldia).map(([k, v]) => [normAlc(k), v])), by_alcaldia_categoria: Object.fromEntries(Object.entries(d.by_alcaldia_categoria || {}).map(([k, v]) => [normAlc(k), v])) })).catch(() => {});
+    fetch('/data/presupuesto.json').then((r) => r.json()).then((d) => setPres({ ...d, by_alcaldia: Object.fromEntries(Object.entries(d.by_alcaldia).map(([k, v]) => [normAlc(k), v])) })).catch(() => {});
   }, []);
 
-  const wifiCount = useMemo(() => wifi.filter((p) => p.alcaldia.toUpperCase() === alc).length, [wifi, alc]);
-  const segData = seg?.alcaldias[alc];
+  const key = normAlc(alc);
+  const wifiCount = useMemo(() => wifi.filter((p) => p.alcaldia === key).length, [wifi, key]);
+  const segData = seg?.alcaldias[key];
   const crimeTotal = segData?.total ?? 0;
   const topDelitos = segData ? Object.entries(segData.categorias).sort((a, b) => b[1] - a[1]).slice(0, 5) : [];
-  const topColonias = seg?.top_colonias?.filter((c) => c.alcaldia === alc).slice(0, 8) ?? [];
-  const negCount = neg?.by_alcaldia[alc] ?? 0;
-  const negCats = neg ? Object.entries(neg.by_alcaldia_categoria?.[alc] ?? {}).sort((a, b) => b[1] - a[1]).slice(0, 5) : [];
-  const presTotal = pres?.by_alcaldia[alc] ? Object.values(pres.by_alcaldia[alc]).reduce((s, x) => s + x, 0) : 0;
-  const presItems = pres?.by_alcaldia[alc] ? Object.entries(pres.by_alcaldia[alc]).sort((a, b) => b[1] - a[1]).slice(0, 6) : [];
+  const topColonias = seg?.top_colonias?.filter((c) => c.alcaldia === key).slice(0, 8) ?? [];
+  const negCount = neg?.by_alcaldia[key] ?? 0;
+  const negCats = neg ? Object.entries(neg.by_alcaldia_categoria?.[key] ?? {}).sort((a, b) => b[1] - a[1]).slice(0, 5) : [];
+  const presTotal = pres?.by_alcaldia[key] ? Object.values(pres.by_alcaldia[key]).reduce((s, x) => s + x, 0) : 0;
+  const presItems = pres?.by_alcaldia[key] ? Object.entries(pres.by_alcaldia[key]).sort((a, b) => b[1] - a[1]).slice(0, 6) : [];
   const movLineas = mov ? Object.entries(mov.total_by_linea).sort((a, b) => b[1] - a[1]).slice(0, 5) : [];
 
   const score = Math.round((wifiCount / Math.max(crimeTotal, 1)) * 1000);

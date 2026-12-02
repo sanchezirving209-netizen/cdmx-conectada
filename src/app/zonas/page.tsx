@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { normAlc } from '@/lib/alcaldias';
 
 type WifiPoint = { id: string; programa: string; lat: number; lng: number; alcaldia: string };
 type AlcaldiaData = { total: number; categorias: Record<string, number> };
@@ -10,12 +11,12 @@ export default function ZonasPage() {
   const [seg, setSeg] = useState<SegData | null>(null);
 
   useEffect(() => {
-    fetch('/data/wifi.json').then((r) => r.json()).then(setWifi).catch(() => setWifi([]));
-    fetch('/data/seguridad.json').then((r) => r.json()).then(setSeg).catch(() => setSeg(null));
+    fetch('/data/wifi.json').then((r) => r.json()).then((d) => setWifi(d.map((p: WifiPoint) => ({ ...p, alcaldia: normAlc(p.alcaldia) })))).catch(() => setWifi([]));
+    fetch('/data/seguridad.json').then((r) => r.json()).then((d) => setSeg({ ...d, alcaldias: Object.fromEntries(Object.entries(d.alcaldias).map(([k, v]) => [normAlc(k), v])) })).catch(() => setSeg(null));
   }, []);
 
   const wifiByAlc: Record<string, number> = {};
-  wifi.forEach((p) => { wifiByAlc[p.alcaldia] = (wifiByAlc[p.alcaldia] || 0) + 1; });
+  wifi.forEach((p) => { const k = normAlc(p.alcaldia); wifiByAlc[k] = (wifiByAlc[k] || 0) + 1; });
 
   const rows = seg
     ? Object.entries(seg.alcaldias).map(([alc, d]) => {
