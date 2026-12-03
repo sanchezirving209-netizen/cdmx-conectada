@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { normAlc } from '@/lib/alcaldias';
+import PageTitle from '@/components/PageTitle';
 
 type PresupData = {
   ciclos: number[];
@@ -32,6 +33,7 @@ export default function TransparenciaPage() {
 
   return (
     <main className="min-h-screen bg-gray-50 p-6">
+      <PageTitle title="Transparencia presupuesto" />
       <div className="max-w-6xl mx-auto space-y-8">
         <div>
           <h1 className="text-3xl font-bold mb-2">Transparencia · Presupuesto a alcaldías</h1>

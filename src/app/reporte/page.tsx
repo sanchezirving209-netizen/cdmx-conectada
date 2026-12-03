@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState, useMemo } from 'react';
 import { normAlc, normLine } from '@/lib/alcaldias';
+import PageTitle from '@/components/PageTitle';
 
 type WifiPoint = { id: string; programa: string; lat: number; lng: number; alcaldia: string };
 type AlcaldiaData = { total: number; categorias: Record<string, number> };
@@ -55,6 +56,7 @@ export default function ReportePage() {
 
   return (
     <main className="min-h-screen bg-gray-50 p-6 print:bg-white print:p-0">
+      <PageTitle title="Reporte por alcaldía" />
       <div className="max-w-4xl mx-auto space-y-6 print:space-y-4">
         <div className="flex items-center justify-between print:hidden">
           <div>

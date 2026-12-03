@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { normAlc } from '@/lib/alcaldias';
+import PageTitle from '@/components/PageTitle';
 
 type WifiPoint = { id: string; programa: string; lat: number; lng: number; alcaldia: string };
 type AlcaldiaData = { total: number; categorias: Record<string, number> };
@@ -29,6 +30,7 @@ export default function ZonasPage() {
 
   return (
     <main className="min-h-screen bg-gray-50 p-6">
+      <PageTitle title="Zonas de oportunidad" />
       <div className="max-w-4xl mx-auto">
         <h1 className="text-3xl font-bold mb-2">Zonas de oportunidad</h1>
         <p className="text-gray-600 mb-6">Ranking de alcaldías por ratio conectividad/seguridad (WiFi por cada 1000 carpetas de investigación). Mayor = mejor.</p>
@@ -44,15 +46,18 @@ export default function ZonasPage() {
               </tr>
             </thead>
             <tbody>
-              {rows.map((r, i) => (
-                <tr key={r.alc} className="border-t">
-                  <td className="px-4 py-2">{i + 1}</td>
-                  <td className="px-4 py-2 font-medium">{r.alc}</td>
-                  <td className="px-4 py-2 text-right">{r.wifi.toLocaleString()}</td>
-                  <td className="px-4 py-2 text-right">{r.crime.toLocaleString()}</td>
-                  <td className="px-4 py-2 text-right font-mono">{r.score}</td>
-                </tr>
-              ))}
+              {rows.map((r, i) => {
+                const color = i < 3 ? 'text-green-600' : i >= rows.length - 3 ? 'text-red-600' : 'text-gray-900';
+                return (
+                  <tr key={r.alc} className="border-t">
+                    <td className="px-4 py-2">{i + 1}</td>
+                    <td className="px-4 py-2 font-medium">{r.alc}</td>
+                    <td className="px-4 py-2 text-right">{r.wifi.toLocaleString()}</td>
+                    <td className="px-4 py-2 text-right">{r.crime.toLocaleString()}</td>
+                    <td className={`px-4 py-2 text-right font-mono font-semibold ${color}`}>{r.score}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState, useMemo } from 'react';
+import PageTitle from '@/components/PageTitle';
 
 type NegData = {
   total: number;
@@ -41,6 +42,7 @@ export default function NegociosPage() {
 
   return (
     <main className="min-h-screen bg-gray-50 p-6">
+      <PageTitle title="Negocios comercio mayor" />
       <div className="max-w-6xl mx-auto space-y-8">
         <div>
           <h1 className="text-3xl font-bold mb-2">Negocios · Comercio al por mayor</h1>

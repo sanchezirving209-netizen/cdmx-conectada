@@ -1,6 +1,7 @@
 'use client';
 import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
+import PageTitle from '@/components/PageTitle';
 
 const SeguridadMap = dynamic(() => import('@/components/SeguridadMap'), { ssr: false });
 
@@ -27,6 +28,7 @@ export default function SeguridadPage() {
 
   return (
     <main className="min-h-screen bg-gray-50 p-6">
+      <PageTitle title="Seguridad por alcaldía" />
       <div className="max-w-7xl mx-auto">
         <h1 className="text-3xl font-bold mb-2">Seguridad por alcaldía</h1>
         <p className="text-gray-600 mb-6">Carpetas de investigación PGJ (2016-2019) · Mapa de calor 2019 · Top 60 colonias</p>

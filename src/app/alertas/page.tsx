@@ -1,7 +1,9 @@
 'use client';
 import { useState } from 'react';
+import PageTitle from '@/components/PageTitle';
 
-const WA_NUMBER = process.env.NEXT_PUBLIC_WA_NUMBER || '5215555555555';
+const WA_NUMBER = process.env.NEXT_PUBLIC_WA_NUMBER || '';
+const WA_CONFIGURED = Boolean(WA_NUMBER) && WA_NUMBER !== '5215555555555';
 
 export default function AlertasPage() {
   const [nombre, setNombre] = useState('');
@@ -13,6 +15,7 @@ export default function AlertasPage() {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!WA_CONFIGURED) return;
     const msg = `Hola, quiero suscribirme a alertas de CDMX Conectada.\nNombre: ${nombre}\nZona: ${zona}\nTemas: ${temas.join(', ') || 'todos'}`;
     const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`;
     window.open(url, '_blank');
@@ -22,6 +25,7 @@ export default function AlertasPage() {
 
   return (
     <main className="min-h-screen bg-gray-50 p-6">
+      <PageTitle title="Alertas por zona" />
       <div className="max-w-xl mx-auto bg-white rounded-xl shadow p-6">
         <h1 className="text-3xl font-bold mb-2">Alertas por zona</h1>
         <p className="text-gray-600 mb-6">Recibe alertas de seguridad, movilidad y WiFi en tu zona. Te contactamos por WhatsApp.</p>
@@ -49,10 +53,13 @@ export default function AlertasPage() {
               ))}
             </div>
           </div>
-          <button type="submit" className="w-full bg-green-600 text-white py-2 rounded-lg font-semibold hover:bg-green-700">
+          <button type="submit" disabled={!WA_CONFIGURED} className="w-full bg-green-600 text-white py-2 rounded-lg font-semibold hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed">
             Enviarme WhatsApp para suscribirme
           </button>
         </form>
+        {!WA_CONFIGURED && (
+          <p className="mt-4 text-xs text-amber-600">Configura NEXT_PUBLIC_WA_NUMBER en Vercel para habilitar el envío.</p>
+        )}
         <p className="mt-4 text-xs text-gray-400">Al enviar, se abrirá WhatsApp con un mensaje prellenado. El servicio es por suscripción mensual.</p>
       </div>
     </main>

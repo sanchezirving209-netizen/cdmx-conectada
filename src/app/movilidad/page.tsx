@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { normLine, fixText } from '@/lib/alcaldias';
+import PageTitle from '@/components/PageTitle';
 
 type MovData = {
   total_by_linea: Record<string, number>;
@@ -35,6 +36,7 @@ export default function MovilidadPage() {
 
   return (
     <main className="min-h-screen bg-gray-50 p-6">
+      <PageTitle title="Movilidad Metro CDMX" />
       <div className="max-w-5xl mx-auto space-y-8">
         <div>
           <h1 className="text-3xl font-bold mb-2">Movilidad · Metro CDMX</h1>

@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState, useMemo } from 'react';
+import PageTitle from '@/components/PageTitle';
 
 type WifiPoint = { id: string; programa: string; lat: number; lng: number; alcaldia: string };
 type Colonia = { colonia: string; alcaldia: string; total: number; top_delito: string };
@@ -39,6 +40,7 @@ export default function ColoniaPage() {
 
   return (
     <main className="min-h-screen bg-gray-50 p-6">
+      <PageTitle title="Buscador de colonias" />
       <div className="max-w-4xl mx-auto space-y-6">
         <div>
           <h1 className="text-3xl font-bold mb-2">Buscador de colonias</h1>
