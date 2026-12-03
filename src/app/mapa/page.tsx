@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function MapaPage() {
   return (
-    <main className="flex-1 min-h-0 w-full">
+    <main className="h-[calc(100dvh-45px)] w-full overflow-hidden">
       <MapLoader />
     </main>
   );
