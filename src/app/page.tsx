@@ -9,17 +9,22 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-gray-50 text-gray-900">
-      <section className="max-w-4xl mx-auto px-6 py-16">
-        <h1 className="text-4xl font-bold mb-4">CDMX Conectada</h1>
-        <p className="text-lg text-gray-600 mb-8">
-          Plataforma integral con datos abiertos de la Ciudad de México: WiFi gratuito, seguridad por colonia,
-          movilidad, negocios y transparencia fiscal.
-        </p>
-        <div className="mb-8">
-          <Link href="/mapa" className="inline-block px-5 py-2.5 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition">
-            Explorar mapa WiFi
-          </Link>
+    <main className="min-h-screen bg-gradient-to-b from-blue-50 to-gray-50 text-gray-900">
+      <section className="max-w-5xl mx-auto px-6 py-20">
+        <div className="max-w-3xl">
+          <h1 className="text-5xl font-bold tracking-tight mb-4">CDMX Conectada</h1>
+          <p className="text-xl text-gray-600 mb-8">
+            Plataforma integral con datos abiertos de la Ciudad de México: WiFi gratuito, seguridad por colonia,
+            movilidad, negocios y transparencia fiscal.
+          </p>
+          <div className="flex flex-wrap gap-3 mb-10">
+            <Link href="/mapa" className="inline-block px-6 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition shadow">
+              Explorar mapa WiFi
+            </Link>
+            <Link href="/colonia" className="inline-block px-6 py-3 bg-white text-blue-600 border border-blue-200 rounded-lg font-semibold hover:bg-blue-50 transition">
+              Buscar mi colonia
+            </Link>
+          </div>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-10">
           {[
@@ -34,6 +39,23 @@ export default function Home() {
             </div>
           ))}
         </div>
+        <section className="mb-12">
+          <h2 className="text-2xl font-bold mb-6">Cómo funciona</h2>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="bg-white rounded-xl shadow p-5">
+              <div className="text-2xl font-bold text-blue-600 mb-2">1. Datos abiertos</div>
+              <p className="text-sm text-gray-600">Consumimos datasets públicos de datos.cdmx.gob.mx (CKAN, licencia CC-BY-4.0): WiFi, PGJ, DENUE, presupuesto y Metro.</p>
+            </div>
+            <div className="bg-white rounded-xl shadow p-5">
+              <div className="text-2xl font-bold text-blue-600 mb-2">2. Procesamiento</div>
+              <p className="text-sm text-gray-600">Normalizamos alcaldías, mojibake y líneas de Metro; agregamos por alcaldía, colonia y categoría para consultas rápidas.</p>
+            </div>
+            <div className="bg-white rounded-xl shadow p-5">
+              <div className="text-2xl font-bold text-blue-600 mb-2">3. Visualización</div>
+              <p className="text-sm text-gray-600">Mapas interactivos, rankings y reportes por alcaldía listos para explorar y descargar en PDF.</p>
+            </div>
+          </div>
+        </section>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Link href="/mapa" className="block p-6 bg-white rounded-xl shadow hover:shadow-md transition">
             <h2 className="text-xl font-semibold mb-2">Mapa WiFi gratuito</h2>
@@ -80,9 +102,10 @@ export default function Home() {
             <p className="text-gray-500">Busca colonia o alcaldía y ve datos de seguridad y negocios.</p>
           </Link>
         </div>
-        <p className="mt-10 text-sm text-gray-400">
-          Datos: datos.cdmx.gob.mx · Licencia CC-BY-4.0 · <a href="https://github.com/sanchezirving209-netizen/cdmx-conectada" className="underline hover:text-gray-600" target="_blank" rel="noopener noreferrer">Código en GitHub</a>
-        </p>
+        <footer className="mt-12 pt-6 border-t border-gray-200 text-sm text-gray-500 flex flex-wrap items-center justify-between gap-3">
+          <span>Datos: <a href="https://datos.cdmx.gob.mx" className="underline hover:text-gray-700" target="_blank" rel="noopener noreferrer">datos.cdmx.gob.mx</a> · Licencia CC-BY-4.0</span>
+          <span><a href="https://github.com/sanchezirving209-netizen/cdmx-conectada" className="underline hover:text-gray-700" target="_blank" rel="noopener noreferrer">Código en GitHub</a> · <Link href="/alertas" className="underline hover:text-gray-700">Suscríbete a alertas</Link></span>
+        </footer>
       </section>
     </main>
   );
